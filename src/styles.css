@@ -610,6 +610,8 @@ code {
 .prov-scroll { overflow-x: auto; margin-top: 14px; }
 .prov-scroll .prov { min-width: 720px; }
 .prov-note { margin-top: 12px; }
+.cmp-scroll { overflow-x: auto; margin-top: 14px; }
+.cmp-scroll .cmp { margin-top: 0; }
 .cmp td:first-child { font-weight: 600; width: 26%; }
 .cmp td:nth-child(2), .cmp td:nth-child(3) { color: var(--dim); }
 .livecheck-table { max-width: 420px; margin-top: 10px; }
@@ -1147,7 +1149,10 @@ code {
   .val-stats, .fc-grid { grid-template-columns: 1fr; }
   .cal-months { grid-template-columns: repeat(4, 1fr); }
   .rail-item strong { font-size: 36px; }
-  .hero-actions .btn { flex: 1 1 auto; }
+  /* Narrow phones: the long buttons and the plate header wrap instead of running
+     past the clipped edge of the page. */
+  .hero-actions .btn { flex: 1 1 100%; white-space: normal; text-align: center; padding: 13px 16px 12px; font-size: 18px; line-height: 1.15; }
+  .plate-card .micro { white-space: normal; }
   .topbar { padding: 8px 12px; gap: 8px 8px; }
   .brand { gap: 8px; }
   .logo { width: 34px; height: 34px; }

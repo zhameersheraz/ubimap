@@ -138,24 +138,26 @@ export default function SatelliteVsGroundPanel({ lang, profile }) {
         </p>
       </div>
 
-      <table className="cmp">
-        <thead>
-          <tr>
-            <th />
-            <th>{bis ? 'Satellite' : 'Satellite'}</th>
-            <th>{bis ? 'Sensor sa yuta' : 'Ground sensor'}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {COMPARE_ROWS.map((r) => (
-            <tr key={r.key}>
-              <td>{bis ? r.label_bis : r.label_en}</td>
-              <td>{bis ? r.sat_bis : r.sat_en}</td>
-              <td>{bis ? r.gnd_bis : r.gnd_en}</td>
+      <div className="cmp-scroll">
+        <table className="cmp">
+          <thead>
+            <tr>
+              <th />
+              <th>{bis ? 'Satellite' : 'Satellite'}</th>
+              <th>{bis ? 'Sensor sa yuta' : 'Ground sensor'}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {COMPARE_ROWS.map((r) => (
+              <tr key={r.key}>
+                <td>{bis ? r.label_bis : r.label_en}</td>
+                <td>{bis ? r.sat_bis : r.sat_en}</td>
+                <td>{bis ? r.gnd_bis : r.gnd_en}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="dim-block">
         <h4>{bis ? 'Giunsa nga maayo ang duha' : 'Why combining them is better'}</h4>

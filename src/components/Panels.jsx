@@ -79,29 +79,31 @@ export function ReadinessCard({ lang, result }) {
         </div>
       </div>
 
-      {result.profile.rain_years && (
-        <div className="rainrange">
-          <h4>{lang === 'bis' ? 'Ulan sa taun, 2015 to 2024' : 'Rainfall a year, 2015 to 2024'}</h4>
-          <div className="rr-bar">
-            <span
-              className="rr-range"
-              style={{
-                left: `${Math.min(100, Math.max(0, ((result.profile.rain_years.min - 1200) / 2200) * 100))}%`,
-                width: `${Math.max(4, Math.min(100, ((result.profile.rain_years.max - result.profile.rain_years.min) / 2200) * 100))}%`,
-              }}
-            />
-            <span
-              className="rr-median"
-              style={{ left: `${Math.min(99, Math.max(1, ((result.profile.rain_years.median - 1200) / 2200) * 100))}%` }}
-            />
+      {result.profile.rain_years && (() => {
+        // The scale has to cover the cell's own ten year range, with a 500 mm pad
+        // on each side, or a wet cell pushes the bar past the end of its track.
+        const ry = result.profile.rain_years;
+        const lo = Math.floor((ry.min - 200) / 500) * 500;
+        const hi = Math.ceil((ry.max + 200) / 500) * 500;
+        const span = Math.max(1, hi - lo);
+        const left = Math.min(100, Math.max(0, ((ry.min - lo) / span) * 100));
+        const width = Math.max(4, Math.min(100 - left, ((ry.max - ry.min) / span) * 100));
+        const median = Math.min(99, Math.max(1, ((ry.median - lo) / span) * 100));
+        return (
+          <div className="rainrange">
+            <h4>{lang === 'bis' ? 'Ulan sa taun, 2015 to 2024' : 'Rainfall a year, 2015 to 2024'}</h4>
+            <div className="rr-bar">
+              <span className="rr-range" style={{ left: `${left}%`, width: `${width}%` }} />
+              <span className="rr-median" style={{ left: `${median}%` }} />
+            </div>
+            <p className="dim small">
+              {lang === 'bis'
+                ? `${ry.min.toLocaleString()} to ${ry.max.toLocaleString()} mm sa napulo ka tuig, median ${ry.median.toLocaleString()} mm. Klima ang average, dili ang usa ka tuig, so mas maayo nga tan-awon ang range, dili ang usa ka numero.`
+                : `${ry.min.toLocaleString()} to ${ry.max.toLocaleString()} mm across ten years, median ${ry.median.toLocaleString()} mm. The climate value is an average, not a single year, so the range is the honest thing to look at.`}
+            </p>
           </div>
-          <p className="dim small">
-            {lang === 'bis'
-              ? `${result.profile.rain_years.min.toLocaleString()} to ${result.profile.rain_years.max.toLocaleString()} mm sa tulo nga tuig, median ${result.profile.rain_years.median.toLocaleString()} mm. Klima ang average, dili ang usa ka tuig, so mas maayo nga tan-awon ang range, dili ang usa ka numero.`
-              : `${result.profile.rain_years.min.toLocaleString()} to ${result.profile.rain_years.max.toLocaleString()} mm across ten years, median ${result.profile.rain_years.median.toLocaleString()} mm. The climate value is an average, not a single year, so the range is the honest thing to look at.`}
-          </p>
-        </div>
-      )}
+        );
+      })()}
 
       <details className="factor-table">
         <summary>

@@ -63,45 +63,47 @@ export default function RainfallCrossCheck({ lang, cellId }) {
       </div>
 
       {row && (
-        <table className="cmp">
-          <thead>
-            <tr>
-              <th />
-              <th>NASA POWER</th>
-              <th>GPM IMERG</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{lang === 'bis' ? 'Taunang ulan' : 'Annual rainfall'}</td>
-              <td>
-                {Math.round(row.power_annual).toLocaleString()} mm,{' '}
-                {lang === 'bis' ? 'mga 50 km nga grid' : 'about 50 km grid'}
-              </td>
-              <td>
-                {Math.round(row.imerg_annual).toLocaleString()} mm,{' '}
-                {lang === 'bis'
-                  ? 'mga 10 km nga grid, 25 ka tuig nga adlaw-adlaw'
-                  : 'about 10 km grid, 25 years daily'}
-              </td>
-            </tr>
-            <tr>
-              <td>{lang === 'bis' ? 'Pinak katag nga bulan' : 'Driest month'}</td>
-              <td>{Math.round(row.power_driest)} mm</td>
-              <td>{Math.round(row.imerg_driest)} mm</td>
-            </tr>
-            <tr>
-              <td>{lang === 'bis' ? 'Bulan nga ubos sa 50 mm' : 'Months under 50 mm'}</td>
-              <td>{row.power_dry50}</td>
-              <td>{row.imerg_dry50}</td>
-            </tr>
-            <tr>
-              <td>{lang === 'bis' ? 'Bulan nga ubos sa 100 mm' : 'Months under 100 mm'}</td>
-              <td>{row.power_dry100}</td>
-              <td>{row.imerg_dry100}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div className="cmp-scroll">
+          <table className="cmp">
+            <thead>
+              <tr>
+                <th />
+                <th>NASA POWER</th>
+                <th>GPM IMERG</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{lang === 'bis' ? 'Taunang ulan' : 'Annual rainfall'}</td>
+                <td>
+                  {Math.round(row.power_annual).toLocaleString()} mm,{' '}
+                  {lang === 'bis' ? 'mga 50 km nga grid' : 'about 50 km grid'}
+                </td>
+                <td>
+                  {Math.round(row.imerg_annual).toLocaleString()} mm,{' '}
+                  {lang === 'bis'
+                    ? 'mga 10 km nga grid, 25 ka tuig nga adlaw-adlaw'
+                    : 'about 10 km grid, 25 years daily'}
+                </td>
+              </tr>
+              <tr>
+                <td>{lang === 'bis' ? 'Pinak katag nga bulan' : 'Driest month'}</td>
+                <td>{Math.round(row.power_driest)} mm</td>
+                <td>{Math.round(row.imerg_driest)} mm</td>
+              </tr>
+              <tr>
+                <td>{lang === 'bis' ? 'Bulan nga ubos sa 50 mm' : 'Months under 50 mm'}</td>
+                <td>{row.power_dry50}</td>
+                <td>{row.imerg_dry50}</td>
+              </tr>
+              <tr>
+                <td>{lang === 'bis' ? 'Bulan nga ubos sa 100 mm' : 'Months under 100 mm'}</td>
+                <td>{row.power_dry100}</td>
+                <td>{row.imerg_dry100}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       )}
 
       <div className="dim-block honest">
