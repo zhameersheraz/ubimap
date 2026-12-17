@@ -28,7 +28,6 @@ const chrome = spawn(CHROME, [
   `--user-data-dir=${profile}`,
   `--window-size=${W},${H}`,
   '--hide-scrollbars',
-  '--disable-gpu',
   '--no-first-run',
   '--no-default-browser-check',
   '--disable-extensions',
@@ -144,7 +143,13 @@ await shoot('06-hero', { clip: { x: 0, y: 0, width: W, height: 760 } });
 // The demo field button now lives in the hero, not in a card.
 await evaluate("document.querySelector('.btn-demo').click()");
 await sleep(1500);
-await evaluate("document.querySelector('.mapwrap').scrollIntoView({block:'start'})");
+// Leave room for the sticky topbar, then wait for the GIBS tiles to land.
+await evaluate("window.scrollTo(0, document.querySelector('.mapwrap').getBoundingClientRect().top + window.scrollY - 68)");
+for (let i = 0; i < 40; i++) {
+  await sleep(750);
+  const n = await evaluate("performance.getEntriesByType('resource').filter((e) => /gibs\\.earthdata\\.nasa\\.gov/.test(e.name) && e.responseEnd > 0).length");
+  if (n > 0 && i >= 6) break;
+}
 await sleep(2500);
 await shoot('01-map');
 

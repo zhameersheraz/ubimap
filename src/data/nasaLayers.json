@@ -57,7 +57,7 @@
       "period": "daily",
       "id": "MODIS_Aqua_CorrectedReflectance_TrueColor",
       "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Aqua_CorrectedReflectance_TrueColor/default/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
-      "time": "2026-11-15",
+      "time": "2026-11-14",
       "tile_matrix_set": "GoogleMapsCompatible_Level9",
       "maxzoom": 9,
       "available_times": [

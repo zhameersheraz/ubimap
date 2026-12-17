@@ -1,0 +1,12 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "pulsing-dot"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": [],
+    "designSystem": {
+      "enabled": false
+    }
+  }
+}

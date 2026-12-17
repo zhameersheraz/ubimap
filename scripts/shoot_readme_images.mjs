@@ -24,7 +24,8 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ubireadme-'));
 
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
-  `--window-size=${W},${H}`, '--hide-scrollbars', '--disable-gpu', '--no-first-run',
+  // No --disable-gpu: MapLibre draws the map on WebGL, which stays blank without it.
+  `--window-size=${W},${H}`, '--hide-scrollbars', '--no-first-run',
   'about:blank',
 ], { stdio: 'ignore' });
 
@@ -65,8 +66,26 @@ const evaluate = async (expression) => {
   return r.result?.value;
 };
 
+/** Wait until the GIBS tiles on screen have finished arriving (quiet for a moment). */
+async function waitForTiles({ quietMs = 2500, maxMs = 45000 } = {}) {
+  const t0 = Date.now();
+  let last = -1;
+  let lastChange = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    const n = await evaluate(`performance.getEntriesByType('resource').filter((e) => /gibs\\.earthdata\\.nasa\\.gov/.test(e.name) && e.responseEnd > 0).length`);
+    if (n !== last) {
+      last = n;
+      lastChange = Date.now();
+    } else if (n > 0 && Date.now() - lastChange > quietMs) {
+      return n;
+    }
+    await sleep(400);
+  }
+  return last;
+}
+
 /** Clip one element by selector, in page coordinates. */
-async function shoot(name, selector, { pad = 0, maxH = 0, scale = 1 } = {}) {
+async function shoot(name, selector, { pad = 0, maxH = 0, scale = 1, beyond = true } = {}) {
   const rect = await evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
     if (!el) return null;
@@ -76,7 +95,7 @@ async function shoot(name, selector, { pad = 0, maxH = 0, scale = 1 } = {}) {
   if (!rect) throw new Error(`not found: ${selector}`);
   const h = maxH ? Math.min(rect.h, maxH) : rect.h;
   const r = await send('Page.captureScreenshot', {
-    format: 'png', captureBeyondViewport: true,
+    format: 'png', captureBeyondViewport: beyond,
     clip: {
       x: Math.max(0, rect.x - pad),
       y: Math.max(0, rect.y - pad),
@@ -107,13 +126,17 @@ await shoot('nasa-plate', '.plate');
 await evaluate("document.querySelector('.btn-demo').click()");
 await sleep(1200);
 // The NASA GIBS tiles stream in, so give them time to fill the viewport
-// before the shot, otherwise the map is half dark.
-await sleep(7000);
-await evaluate("window.scrollTo(0,0)");
-await sleep(2500);
+// before the shot, otherwise the map is half dark. Scroll the map fully
+// into view first and capture the viewport itself, so MapLibre is not
+// resized (and re-tiled) by an off-screen capture.
+await evaluate("window.scrollTo(0, document.querySelector('.mapwrap').getBoundingClientRect().top + window.scrollY - 76)");
+await sleep(1500);
+const tileCount = await waitForTiles();
+console.log(`  (${tileCount} GIBS tiles loaded)`);
+await sleep(1200);
 
 // The live map with the NASA layer chips under it.
-await shoot('map', '.mapwrap', { maxH: 760 });
+await shoot('map', '.mapwrap', { maxH: 760, beyond: false });
 
 // Walk to the Farm Card.
 await evaluate("[...document.querySelectorAll('.navrow .btn')].find(b=>!b.classList.contains('btn-ghost')).click()");
@@ -122,13 +145,13 @@ await evaluate("[...document.querySelectorAll('.navrow .btn')].find(b=>!b.classL
 await sleep(1500);
 
 await shoot('farm-card', '.readiness-head');
-await shoot('rotation-card', '.rot-cards .rot', { maxH: 760 });
+await shoot('rotation-card', '.rot-cards .rot', { maxH: 1600 });
 await shoot('validation-table', '.prov-scroll table.val', { maxH: 560 });
 
 // A phone sized capture, because the app is phone first.
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await sleep(1500);
-await evaluate("(() => { const el = document.querySelector('.readiness-head'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); })()");
+await evaluate("(() => { const el = document.querySelector('.readiness-head'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 122); })()");
 await sleep(1500);
 // Clip the visible phone screen, not the whole document.
 const scrollY = await evaluate('Math.round(window.scrollY)');

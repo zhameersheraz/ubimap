@@ -75,12 +75,12 @@ export default function App() {
   const [rainFactor, setRainFactor] = useState(1);
   const [tempDelta, setTempDelta] = useState(0);
 
-  // Dark is the default. A visitor who has chosen the light theme keeps it.
+  // The chalk label is the default. A visitor who has chosen the night print keeps it.
   const [theme, setTheme] = useState(() => {
     try {
-      return window.localStorage.getItem('ubimap-theme') || 'dark';
+      return window.localStorage.getItem('ubimap-theme') || 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 
@@ -94,17 +94,6 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = () => setTheme((v) => (v === 'dark' ? 'light' : 'dark'));
-
-  // The orbit around the plate moves only when the reader has not asked for
-  // less motion. The rest of the movement is CSS and stops on its own.
-  const [motion, setMotion] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setMotion(!mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   // Every step is a new screen, and the browser keeps the old scroll offset when
   // the content swaps. Step 1 is much taller than step 2 because of the map, so
@@ -279,16 +268,16 @@ export default function App() {
         <>
           <section className="hero">
             <div className="hero-copy">
-              <span className="status-pill">
-                <i />
-                {t(lang, 'heroStatus')}
-              </span>
               <h1 className="hero-title">
                 {t(lang, 'heroTitleTop')}
                 <br />
                 <em>{t(lang, 'heroTitleBottom')}</em>
               </h1>
               <p className="hero-sub">{t(lang, 'step1_body')}</p>
+              <span className="status-pill">
+                <i />
+                {t(lang, 'heroStatus')}
+              </span>
               <div className="hero-actions">
                 <button type="button" className="btn" onClick={useGps}>
                   {t(lang, 'useGps')}
@@ -301,63 +290,62 @@ export default function App() {
                   {t(lang, 'useDemo')}
                 </button>
               </div>
-            {pin && (
-              <>
-                <p className="pin-readout">
-                  <strong>{pin.lat.toFixed(4)}°N, {pin.lon.toFixed(4)}°E</strong>
-                  {nearest && (
-                    <span className="dim">
-                      {' '}· grid cell {nearest.cell.id} · {nearest.offsetKm.toFixed(2)} km from the pin
-                    </span>
-                  )}
-                </p>
-                <p className="dim small explore-row">
-                  {lang === 'bis'
-                    ? 'Tan-aw ang lugar nga imong gipili:'
-                    : 'Look around the field you picked:'}{' '}
-                  <a
-                    href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${pin.lat},${pin.lon}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {lang === 'bis' ? 'Street View' : 'Street View'}
-                  </a>
-                  {' · '}
-                  <a
-                    href={`https://www.google.com/maps/@?api=1&map_action=map&center=${pin.lat},${pin.lon}&zoom=15`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {lang === 'bis' ? 'Mapa' : 'Map'}
-                  </a>
-                </p>
-              </>
-            )}
+
+              <aside className="rail" aria-label="Dataset facts">
+                <div className="rail-item">
+                  <strong>{GRID_META.cells}</strong>
+                  <span>Grid cells</span>
+                </div>
+                <div className="rail-item">
+                  <strong>{Object.keys(NASA_LAYERS.layers).length}</strong>
+                  <span>GIBS layers</span>
+                </div>
+                <div className="rail-item">
+                  <strong>{CLIMATE_YEARS ?? '--'}</strong>
+                  <span>Climate years</span>
+                </div>
+              </aside>
+
+              {pin && (
+                <>
+                  <p className="pin-readout">
+                    <strong>{pin.lat.toFixed(4)}°N, {pin.lon.toFixed(4)}°E</strong>
+                    {nearest && (
+                      <span className="dim">
+                        {' '}· grid cell {nearest.cell.id} · {nearest.offsetKm.toFixed(2)} km from the pin
+                      </span>
+                    )}
+                  </p>
+                  <p className="dim small explore-row">
+                    {lang === 'bis'
+                      ? 'Tan-aw ang lugar nga imong gipili:'
+                      : 'Look around the field you picked:'}{' '}
+                    <a
+                      href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${pin.lat},${pin.lon}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Street View
+                    </a>
+                    {' · '}
+                    <a
+                      href={`https://www.google.com/maps/@?api=1&map_action=map&center=${pin.lat},${pin.lon}&zoom=15`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {lang === 'bis' ? 'Mapa' : 'Map'}
+                    </a>
+                  </p>
+                </>
+              )}
             </div>
 
             <div className="hero-plate">
-              <svg className="orbit" viewBox="0 0 400 300" fill="none" aria-hidden="true">
-                <path
-                  id="orbit-track"
-                  d="M2 150a198 88 0 1 0 396 0a198 88 0 1 0-396 0"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M48 150a152 60 0 1 0 304 0a152 60 0 1 0-304 0"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                  opacity=".5"
-                />
-                {motion && (
-                  <circle r="3.5" fill="currentColor">
-                    <animateMotion dur="52s" repeatCount="indefinite">
-                      <mpath href="#orbit-track" />
-                    </animateMotion>
-                  </circle>
-                )}
-              </svg>
               <section className="plate">
+                <div className="plate-card">
+                  <span className="micro">Plate 01 · {HERO.plate_layer}</span>
+                  <span className="plate-date">{HERO.plate_date}</span>
+                </div>
                 <img
                   src={`${import.meta.env.BASE_URL}hero-plate.jpg`}
                   alt="NASA MODIS Terra true colour image of the Zamboanga peninsula, showing the Sulu Sea and the coastal plain around Pagadian City"
@@ -365,73 +353,24 @@ export default function App() {
                   height="512"
                 />
                 <div className="plate-caption">
-                  <span>
-                    <b>Plate 01</b> {HERO.plate_layer}
-                  </span>
-                  <span>{HERO.plate_date}</span>
-                  <span>{HERO.plate_resolution}</span>
-                  <span>{HERO.plate_lat}, {HERO.plate_lon}</span>
+                  <span><b>Resolution</b>{HERO.plate_resolution}</span>
+                  <span><b>Centre</b>{HERO.plate_lat} · {HERO.plate_lon}</span>
+                  <span><b>Source</b>{HERO.plate_source}</span>
                 </div>
+                <span className="seal" aria-hidden="true">
+                  <b>{HERO.plate_resolution}</b>MODIS<br />Terra
+                </span>
               </section>
-              <div className="plate-card">
-                <span className="micro">Plate 01</span>
-                <strong>{HERO.plate_layer}</strong>
-                <dl>
-                  <div>
-                    <dt>Date</dt>
-                    <dd>{HERO.plate_date}</dd>
-                  </div>
-                  <div>
-                    <dt>Centre</dt>
-                    <dd>
-                      {HERO.plate_lat} {HERO.plate_lon}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Resolution</dt>
-                    <dd>{HERO.plate_resolution}</dd>
-                  </div>
-                  <div>
-                    <dt>Source</dt>
-                    <dd>{HERO.plate_source}</dd>
-                  </div>
-                </dl>
+              <div className="plate-under">
+                <span>Zamboanga peninsula · Sulu Sea</span>
+                <span className="live">{HERO.plate_source}</span>
               </div>
             </div>
-
-            <aside className="rail">
-              <div className="rail-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
-                  <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
-                  <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
-                  <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
-                </svg>
-                <strong>{GRID_META.cells}</strong>
-                <span>Grid cells</span>
-              </div>
-              <div className="rail-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 3.2 21 8l-9 4.8L3 8z" />
-                  <path d="m3.6 12.6 8.4 4.4 8.4-4.4" />
-                  <path d="m3.6 16.8 8.4 4.4 8.4-4.4" />
-                </svg>
-                <strong>{Object.keys(NASA_LAYERS.layers).length}</strong>
-                <span>GIBS layers</span>
-              </div>
-              <div className="rail-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="8.6" />
-                  <path d="M12 7.2V12l3.2 2.2" />
-                </svg>
-                <strong>{CLIMATE_YEARS ?? '--'}</strong>
-                <span>Climate years</span>
-              </div>
-            </aside>
           </section>
 
           <MapPanel
             lang={lang}
+            theme={theme}
             center={{ lat: DEMO_FIELD.lat, lon: DEMO_FIELD.lon }}
             onPick={handlePick}
             scoreFn={scoreForMap}
@@ -565,7 +504,7 @@ export default function App() {
                           medium: t(lang, 'confidenceMedium'),
                           low: t(lang, 'confidenceLow'),
                         }[result.confidence.level]
-                      : result.confidence.level}
+                      : result.confidence.level.charAt(0).toUpperCase() + result.confidence.level.slice(1)}
                   </p>
                 </div>
               </div>

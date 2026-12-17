@@ -215,46 +215,46 @@ export function RotationCompare({ lang, rotationResult, priorities }) {
               })}
             </div>
 
-            <div className="dim-block">
-              <h4>{t(lang, 'evidence')}</h4>
-              <ul className="tight">
-                {Object.entries(r.dimensions).map(([id, d]) => (
-                  <li key={id}>
-                    <strong>{d.raw && Object.values(d.raw).length ? '' : ''}</strong>
-                    {lang === 'bis' ? d.detail_bis : d.detail_en}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {r.benefits_en.length > 0 && (
+            <div className="rot-cols">
               <div className="dim-block">
-                <h4>{t(lang, 'benefits')}</h4>
-                <ul className="tight pos-list">
-                  {r.benefits_en.map((b, i) => (
-                    <li key={i}>{lang === 'bis' && r.benefits_bis?.[i] ? r.benefits_bis[i] : b}</li>
+                <h4>{t(lang, 'evidence')}</h4>
+                <ul className="tight">
+                  {Object.entries(r.dimensions).map(([id, d]) => (
+                    <li key={id}>{lang === 'bis' ? d.detail_bis : d.detail_en}</li>
                   ))}
                 </ul>
               </div>
-            )}
+              <div>
+                {r.benefits_en.length > 0 && (
+                  <div className="dim-block">
+                    <h4>{t(lang, 'benefits')}</h4>
+                    <ul className="tight pos-list">
+                      {r.benefits_en.map((b, i) => (
+                        <li key={i}>{lang === 'bis' && r.benefits_bis?.[i] ? r.benefits_bis[i] : b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-            {r.gaps_en.length > 0 && (
-              <div className="dim-block">
-                <h4>{t(lang, 'gaps')}</h4>
-                <ul className="tight gap-list">
-                  {(lang === 'bis' && r.gaps_bis?.length ? r.gaps_bis : r.gaps_en).map((g, i) => <li key={i}>{g}</li>)}
-                </ul>
-              </div>
-            )}
+                {r.gaps_en.length > 0 && (
+                  <div className="dim-block">
+                    <h4>{t(lang, 'gaps')}</h4>
+                    <ul className="tight gap-list">
+                      {(lang === 'bis' && r.gaps_bis?.length ? r.gaps_bis : r.gaps_en).map((g, i) => <li key={i}>{g}</li>)}
+                    </ul>
+                  </div>
+                )}
 
-            {r.risks_en.length > 0 && (
-              <div className="dim-block">
-                <h4>{t(lang, 'risks')}</h4>
-                <ul className="tight risk-list">
-                  {(lang === 'bis' && r.risks_bis?.length ? r.risks_bis : r.risks_en).map((g, i) => <li key={i}>{g}</li>)}
-                </ul>
+                {r.risks_en.length > 0 && (
+                  <div className="dim-block">
+                    <h4>{t(lang, 'risks')}</h4>
+                    <ul className="tight risk-list">
+                      {(lang === 'bis' && r.risks_bis?.length ? r.risks_bis : r.risks_en).map((g, i) => <li key={i}>{g}</li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </article>
         ))}
       </div>
@@ -523,75 +523,79 @@ export function FarmProfile({ lang, farmer, setFarmer }) {
   const setPriority = (k, v) => setFarmer((f) => ({ ...f, priorities: { ...f.priorities, [k]: v } }));
 
   return (
-    <div className="card">
-      <h2>{t(lang, 'currentCrop')}</h2>
-      <div className="chips">
-        {CROPS.map((c) => (
+    <div className="card farmprofile">
+      <div className="fp-col">
+        <h2>{t(lang, 'currentCrop')}</h2>
+        <div className="chips">
+          {CROPS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`chip ${farmer.currentCrop === c.id ? 'chip-on' : ''}`}
+              onClick={() => set('currentCrop', c.id)}
+            >
+              {lang === 'bis' ? c.bis : c.en}
+            </button>
+          ))}
+        </div>
+
+        <h2 className="mt">{t(lang, 'priorities')}</h2>
+        <p className="dim small">
+          {lang === 'bis'
+            ? 'Ibutang ang slider kung unsa ang labing importante. Mahimong duha o tulo nga mataas.'
+            : 'Move each slider to what matters most. More than one can be high.'}
+        </p>
+        <div className="sliders">
+          {[
+            ['income', t(lang, 'moreIncome')],
+            ['water', t(lang, 'saveWater')],
+            ['soil', t(lang, 'healthySoil')],
+            ['labour', t(lang, 'lessWork')],
+          ].map(([k, label]) => (
+            <label key={k} className="slider-row">
+              <span>{label}</span>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={farmer.priorities[k]}
+                onChange={(e) => setPriority(k, Number(e.target.value))}
+              />
+              <span className="slider-val">{Math.round(farmer.priorities[k] * 100)}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="fp-col">
+        <h2>{t(lang, 'areaHa')}</h2>
+        <input
+          className="num"
+          type="number"
+          min="0.05"
+          step="0.05"
+          value={farmer.areaHa}
+          onChange={(e) => set('areaHa', Number(e.target.value))}
+        />
+
+        <h2 className="mt">{t(lang, 'irrigation')}</h2>
+        <div className="chips">
           <button
-            key={c.id}
             type="button"
-            className={`chip ${farmer.currentCrop === c.id ? 'chip-on' : ''}`}
-            onClick={() => set('currentCrop', c.id)}
+            className={`chip ${farmer.irrigation ? 'chip-on' : ''}`}
+            onClick={() => set('irrigation', true)}
           >
-            {lang === 'bis' ? c.bis : c.en}
+            {t(lang, 'irrigationYes')}
           </button>
-        ))}
-      </div>
-
-      <h2 className="mt">{t(lang, 'priorities')}</h2>
-      <p className="dim small">
-        {lang === 'bis'
-          ? 'Ibutang ang slider kung unsa ang labing importante. Mahimong duha o tulo nga mataas.'
-          : 'Move each slider to what matters most. More than one can be high.'}
-      </p>
-      <div className="sliders">
-        {[
-          ['income', t(lang, 'moreIncome')],
-          ['water', t(lang, 'saveWater')],
-          ['soil', t(lang, 'healthySoil')],
-          ['labour', t(lang, 'lessWork')],
-        ].map(([k, label]) => (
-          <label key={k} className="slider-row">
-            <span>{label}</span>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={farmer.priorities[k]}
-              onChange={(e) => setPriority(k, Number(e.target.value))}
-            />
-            <span className="slider-val">{Math.round(farmer.priorities[k] * 100)}</span>
-          </label>
-        ))}
-      </div>
-
-      <h2 className="mt">{t(lang, 'areaHa')}</h2>
-      <input
-        className="num"
-        type="number"
-        min="0.05"
-        step="0.05"
-        value={farmer.areaHa}
-        onChange={(e) => set('areaHa', Number(e.target.value))}
-      />
-
-      <h2 className="mt">{t(lang, 'irrigation')}</h2>
-      <div className="chips">
-        <button
-          type="button"
-          className={`chip ${farmer.irrigation ? 'chip-on' : ''}`}
-          onClick={() => set('irrigation', true)}
-        >
-          {t(lang, 'irrigationYes')}
-        </button>
-        <button
-          type="button"
-          className={`chip ${!farmer.irrigation ? 'chip-on' : ''}`}
-          onClick={() => set('irrigation', false)}
-        >
-          {t(lang, 'irrigationNo')}
-        </button>
+          <button
+            type="button"
+            className={`chip ${!farmer.irrigation ? 'chip-on' : ''}`}
+            onClick={() => set('irrigation', false)}
+          >
+            {t(lang, 'irrigationNo')}
+          </button>
+        </div>
       </div>
     </div>
   );

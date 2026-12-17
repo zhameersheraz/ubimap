@@ -52,6 +52,16 @@ function baseStyle(theme) {
   };
 }
 
+/**
+ * NASA GIBS tile templates need the time segment between the style ("default") and
+ * the tile matrix set: /{layer}/default/{time}/{tilematrixset}/{z}/{y}/{x}. Without it
+ * GIBS returns a blank black tile. Static layers with no time use "default".
+ */
+function gibsTileUrl(layer) {
+  const time = layer.time || 'default';
+  return layer.url.replace('/default/GoogleMapsCompatible', `/default/${time}/GoogleMapsCompatible`);
+}
+
 /** SRTM derived elevation tiles, the same terrain NASA SRTM is built from. */
 const TERRAIN_SOURCE = {
   type: 'raster-dem',
@@ -196,7 +206,7 @@ export default function MapPanel({
       if (!map.getSource(srcId)) {
         map.addSource(srcId, {
           type: 'raster',
-          tiles: [layer.url],
+          tiles: [gibsTileUrl(layer)],
           tileSize: 256,
           attribution: layer.attribution,
           minzoom: layer.maxzoom,
