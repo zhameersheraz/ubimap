@@ -222,7 +222,7 @@ code {
 .stepnav button:hover { color: var(--band-ink); }
 .stepnav button[aria-current="true"] { background: var(--band-ink); color: var(--band); }
 .stepnav button[aria-current="true"] b { opacity: 1; }
-.stepnav button:disabled { opacity: .55; cursor: not-allowed; }
+.stepnav button:disabled, .stepnav button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .langs { display: flex; align-items: center; gap: 6px; }
 .langs-label { display: none; }
 .lang-group { display: flex; gap: 6px; }
@@ -302,7 +302,10 @@ code {
   cursor: pointer;
 }
 .btn:hover { filter: brightness(1.08); }
-.btn:disabled { opacity: .42; cursor: not-allowed; filter: none; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; filter: none; }
+.btn[aria-disabled="true"]:hover { filter: none; }
+@keyframes btn-nudge { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+.btn-shake { animation: btn-nudge .38s ease; }
 .btn-ghost { background: transparent; border-color: var(--ink); color: var(--ink); }
 .btn-ghost:hover { background: var(--violet-tint); filter: none; }
 
@@ -615,6 +618,22 @@ code {
 /* ---------- step nav row ---------- */
 .navrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
 .nav-hint { font-family: var(--font-mono); font-size: 12px; }
+@keyframes hint-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.nav-hint-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 640px;
+  padding: 9px 13px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: var(--amber-tint);
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.4;
+  animation: hint-in .22s ease;
+}
+.nav-hint-on::before { content: ""; width: 9px; height: 9px; flex: none; background: var(--amber); border-radius: 2px; }
 
 /* ---------- map ---------- */
 .mapwrap { position: relative; margin-top: 26px; }
@@ -1090,10 +1109,10 @@ code {
 
 /* ---------- responsive ---------- */
 @media (max-width: 1120px) {
-  .topbar { flex-wrap: wrap; gap: 10px 16px; padding: 10px 22px; }
-  .stepnav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 2px; }
+  .topbar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 16px; min-height: 0; }
+  .stepnav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .stepnav button { justify-content: center; padding: 8px 6px 7px; font-size: 16px; letter-spacing: .07em; }
   .langs { margin-left: auto; }
-  .wordmark em { display: none; }
   .hero { grid-template-columns: 1fr; gap: 34px; padding: 26px 24px 34px; }
   .hero-title { font-size: clamp(58px, 15vw, 96px); }
   .plate > img { height: 260px; }
@@ -1129,6 +1148,19 @@ code {
   .cal-months { grid-template-columns: repeat(4, 1fr); }
   .rail-item strong { font-size: 36px; }
   .hero-actions .btn { flex: 1 1 auto; }
+  .topbar { padding: 8px 12px; gap: 8px 8px; }
+  .brand { gap: 8px; }
+  .logo { width: 34px; height: 34px; }
+  .logo img { width: 28px; height: 28px; }
+  .wordmark { font-size: 24px; }
+  .langs { gap: 4px; }
+  .lang-group { gap: 4px; }
+  .topbar .chip { font-size: 13px; padding: 5px 8px 4px; }
+  .theme-toggle { width: 30px; height: 30px; margin-left: 2px; }
+  .stepnav { gap: 3px; }
+  .stepnav button { font-size: 15px; padding: 7px 4px 6px; letter-spacing: .05em; gap: 4px; }
+  .navrow .btn { flex: 1 1 auto; }
+  .nav-hint-on { flex: 1 1 100%; }
   /* The plate header wraps to two lines here, so drop the seal onto the image corner
      clear of the date. */
   .seal { top: 84px; right: -6px; width: 78px; height: 78px; font-size: 12.5px; }

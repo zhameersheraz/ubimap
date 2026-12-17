@@ -75,6 +75,11 @@ export default function App() {
   const [rainFactor, setRainFactor] = useState(1);
   const [tempDelta, setTempDelta] = useState(0);
 
+  // A locked Continue or step should never feel dead: clicking it shakes the button
+  // and shows the reason next to it. nudge counts the clicks so the message replays.
+  const [nudge, setNudge] = useState(0);
+  const [shake, setShake] = useState(false);
+
   // The chalk label is the default. A visitor who has chosen the night print keeps it.
   const [theme, setTheme] = useState(() => {
     try {
@@ -121,6 +126,37 @@ export default function App() {
     setStep(1);
     setPin(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Once a field is picked the hint is no longer needed.
+  useEffect(() => {
+    if (pin) {
+      setNudge(0);
+      setShake(false);
+    }
+  }, [pin]);
+
+  // A locked Continue or step explains itself instead of doing nothing: shake the
+  // button, reveal the reason beside it, and scroll the reason into view if the
+  // click came from the sticky step bar while the nav row was off screen.
+  const needField = () => {
+    setNudge((n) => n + 1);
+    setShake(true);
+    const row = document.querySelector('.navrow');
+    if (row) {
+      const r = row.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > window.innerHeight) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  };
+
+  const goStep = (n) => {
+    if (n > 1 && !pin) {
+      needField();
+      return;
+    }
+    setStep(n);
   };
 
   const scenario = useMemo(
@@ -206,26 +242,27 @@ export default function App() {
             <img src={`${import.meta.env.BASE_URL}logo-ube-256.png`} alt="" width="36" height="36" />
           </button>
           <div>
-            <div className="wordmark">
-              UbiMap <em>NASA Space Apps Hackathon 2026</em>
-            </div>
+            <div className="wordmark">UbiMap</div>
             <p>{t(lang, 'tagline')}</p>
           </div>
         </div>
         <nav className="stepnav" aria-label="Steps">
-          {STEPS.map((s) => (
-            <button
-              key={s.n}
-              type="button"
-              onClick={() => setStep(s.step)}
-              aria-current={step === s.step ? 'true' : undefined}
-              disabled={s.step === 3 && !pin}
-              title={s.step === 3 && !pin ? 'Pick a field first' : s.label}
-            >
-              <b>{s.n}</b>
-              {s.label}
-            </button>
-          ))}
+          {STEPS.map((s) => {
+            const locked = s.step > 1 && !pin;
+            return (
+              <button
+                key={s.n}
+                type="button"
+                onClick={() => goStep(s.step)}
+                aria-current={step === s.step ? 'true' : undefined}
+                aria-disabled={locked ? 'true' : undefined}
+                title={locked ? t(lang, 'needFieldShort') : s.label}
+              >
+                <b>{s.n}</b>
+                {s.label}
+              </button>
+            );
+          })}
         </nav>
         <div className="langs">
           <span className="dim tiny langs-label">
@@ -382,14 +419,24 @@ export default function App() {
           />
 
           <div className="navrow">
-            <button type="button" className="btn" disabled={!pin} onClick={() => setStep(2)}>
+            <button
+              type="button"
+              className={`btn${shake ? ' btn-shake' : ''}`}
+              aria-disabled={!pin || undefined}
+              title={!pin ? t(lang, 'needFieldShort') : undefined}
+              onAnimationEnd={() => setShake(false)}
+              onClick={() => goStep(2)}
+            >
               {t(lang, 'continue')}
             </button>
             {!pin && (
-              <span className="dim small nav-hint">
-                {lang === 'bis'
-                  ? 'Tap ang mapa o gamit ang demo field una.'
-                  : 'Tap the map or use the demo field first.'}
+              <span
+                key={nudge}
+                className={nudge > 0 ? 'nav-hint-on' : 'dim small nav-hint'}
+                role="status"
+                aria-live="polite"
+              >
+                {t(lang, 'needField')}
               </span>
             )}
           </div>
@@ -403,9 +450,26 @@ export default function App() {
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>
               {t(lang, 'back')}
             </button>
-            <button type="button" className="btn" disabled={!pin} onClick={() => setStep(3)}>
+            <button
+              type="button"
+              className={`btn${shake ? ' btn-shake' : ''}`}
+              aria-disabled={!pin || undefined}
+              title={!pin ? t(lang, 'needFieldShort') : undefined}
+              onAnimationEnd={() => setShake(false)}
+              onClick={() => goStep(3)}
+            >
               {t(lang, 'continue')}
             </button>
+            {!pin && (
+              <span
+                key={nudge}
+                className={nudge > 0 ? 'nav-hint-on' : 'dim small nav-hint'}
+                role="status"
+                aria-live="polite"
+              >
+                {t(lang, 'needField')}
+              </span>
+            )}
           </div>
         </>
       )}

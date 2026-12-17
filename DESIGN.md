@@ -134,9 +134,9 @@ The interface is an Operate surface first: navigation, controls and data tables 
 
 ## Components
 
-- **Top band.** Violet bar, chalk roundel with the ube logo (doubles as home button), wordmark with the hackathon note, three step pills, language chips (Bis, Fil, EN), theme toggle. The active step is a chalk pill with violet text.
+- **Top band.** Violet bar, chalk roundel with the ube logo (doubles as home button), wordmark with the short tagline, three step pills, language chips (Bis, Fil, EN), theme toggle. The active step is a chalk pill with violet text. The hackathon line lives in the footer only. On phones the brand, chips and toggle share one row and the three steps split the next row evenly, so no label is cut off.
 - **Status stamp.** Leaf green 2px outline, rotated -1.2 degrees, uppercase condensed with a green dot. It sits between the hero sub copy and the action buttons, never as a kicker above the headline.
-- **Buttons.** Condensed uppercase, 20px, 15px 24px padding, 4px radius. Primary is violet with chalk text; ghost is transparent with 2px ink border. Disabled is 42% opacity.
+- **Buttons.** Condensed uppercase, 20px, 15px 24px padding, 4px radius. Primary is violet with chalk text; ghost is transparent with 2px ink border. A locked action uses `aria-disabled` at 42% opacity and stays clickable: clicking it shakes the button and shows an amber callout beside it saying what is missing (pick a field first).
 - **Chips.** Condensed uppercase 15px, 1.5px rule border, 3px radius. Active is violet with chalk text. Used for crops, language and map layers.
 - **Cards.** Paper surface, 2px ink border, 4px radius, 28px 30px padding. Card titles are uppercase condensed 800, 28 to 38px.
 - **Readiness card.** 128px gauge (leaf stroke, 9px), 42px condensed score, leaf band pill, confidence line, then a two column reasons and concerns list with 3px violet left rules and mono dataset tags.
